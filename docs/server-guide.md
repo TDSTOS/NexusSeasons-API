@@ -60,7 +60,8 @@ Questions or problems: [Discord](https://discord.gg/6bY6Vw78Ke).
   and player data (inventories, ender chests, advancements, statistics) are moved to the archive or deleted at the
   next server start, before any world is opened, so offline players are reset too. After that, optional adapters
   reset EssentialsX homes and Vault balances, and your own console commands run.
-- **Player overview** (`/nseasons`) as a vanilla dialog screen where the server supports it, otherwise a chest GUI.
+- **Player overview** (`/nseasons`) as a vanilla dialog screen where NexusSeasons can use the server's dialog API (see
+  [Player overview and admin dashboard](#player-overview-and-admin-dashboard)), otherwise a chest GUI.
   **Admin dashboard** (`/nseasons admin`) with status, quotas, the latest audit entries and buttons for the next era and
   the season end.
 - **Simulation.** `/nseasons simulate` lists what an era change would change (gates, personal conditions, borders,
@@ -91,16 +92,18 @@ integrations.
 
 | Platform | What was tested |
 |---|---|
-| Paper 1.21.4 | All six test suites; chest GUI (no dialogs on this version); two 2-hour runs with 20 bots, five eras and a hard kill of the server in each |
+| Paper 1.21.4 | All six test suites, the gate and reset tests also with the release build, the others with pre-release builds; chest GUI (no dialogs on this version); two 2-hour runs with pre-release builds, 20 bots, five eras and a hard kill of the server in each |
 | Paper 1.21.6 | All six test suites with the release build; chest GUI (Paper 1.21.6 has no dialog API) |
 | Paper 1.21.7 | All six test suites with the release build; chest GUI. Everything passed except one startup check: the plugin logs a warning instead of an info line when it falls back to the chest GUI (see [Player overview and admin dashboard](#player-overview-and-admin-dashboard)) |
-| Folia 1.21.11 | All six test suites, including quota races between four bots far apart from each other (different regions); dialogs |
+| Folia 1.21.11 | All six test suites with pre-release builds, the gate tests again with the release build, including quota races between four bots far apart from each other (different regions); dialogs |
 | Paper 1.21.11 | All six test suites; dialogs. Only the gate tests were repeated with the latest build, the others ran with an earlier one |
 | Paper 26.1.2 (Java 25) | All six test suites; dialogs. The quota, rate and screen tests ran with an earlier build |
 | Paper 26.3 (Java 25) | Console only: startup, templates, reload, reset planning, reset of single dimensions. No players (the test bots cannot connect to 26.3) |
 | Folia 26.3 | Console only, with an earlier build |
 
-In both 2-hour runs every era change happened exactly once and no quota went over its limit. A load test with 20 bots,
+In both 2-hour runs (pre-release builds, not the release build) every era change happened exactly once and no quota
+went over its limit. Not every check passed: 18 of 19 in the first run and 17 of 19 in the second, where the server
+process ended once without a log line while other jobs loaded the test machine. A load test with 20 bots,
 with and without a running season, measured a difference in the average tick time of +0.039 ms on Paper 1.21.4 and
 +0.035 ms on Folia 1.21.11 (with a build from before the last two fixes; bots are lighter than real players).
 
