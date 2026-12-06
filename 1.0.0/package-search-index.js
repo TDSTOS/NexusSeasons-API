@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"de.nexus.seasons.api"},{"l":"de.nexus.seasons.api.event"}];updateSearchResults();
