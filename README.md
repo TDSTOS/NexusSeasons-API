@@ -21,6 +21,7 @@ to the [releases](https://github.com/TDSTOS/NexusSeasons-API/releases).
 - [Season templates](docs/templates.md): the three bundled templates `classic-smp`, `hardcore-season` and
   `speedrun-server`, era by era.
 - [Placeholders](docs/placeholders.md): every PlaceholderAPI placeholder with examples and empty values.
+- [Changelog](CHANGELOG.md): what changed in each version and how to update.
 
 ## Developer API
 
@@ -28,7 +29,7 @@ A small Java API for plugins that want to work with NexusSeasons: read the runni
 global quotas, complete an `external: <id>` unlock condition, and listen to four Bukkit events (era changed, a gate is
 about to stop a player, a quota copy got its serial number, season end and reset).
 
-- API version: **1** (NexusSeasons 1.0.0), see [Versioning](#versioning)
+- API version: **1** (NexusSeasons 1.0.0 and 1.0.1), see [Versioning](#versioning)
 - Java 21; Paper and Folia 1.21.4 to 26.x (what was tested is listed in the
   [server guide](docs/server-guide.md#tested-platforms))
 - Packages: `de.nexus.seasons.api` and `de.nexus.seasons.api.event`
@@ -64,7 +65,8 @@ documentation while you type. The same Javadoc is online at
 
 The jar name carries the version of the NexusSeasons release it came with. Use the newest one; within API version 1
 a jar you compiled against keeps working with newer NexusSeasons versions (see [Versioning](#versioning)). The
-examples below use `1.0.0`.
+examples below use `1.0.0`. NexusSeasons 1.0.1 did not change the API classes, so there is no API release 1.0.1:
+the 1.0.0 jar is the current one. Its Javadoc describes 1.0.0; where 1.0.1 behaves differently, this README says so.
 
 You only compile against this jar. **Do not put it into your own plugin jar.** At runtime the classes come from the
 NexusSeasons plugin itself. If you shade a copy into your plugin, your copy is a different set of classes:
@@ -194,7 +196,7 @@ without a season. Do not keep it across a disable; `get()` is cheap.
 
 | Method | Thread | Result |
 |---|---|---|
-| `static int apiVersion()` | any | `1` in NexusSeasons 1.0.0 |
+| `static int apiVersion()` | any | `1` in NexusSeasons 1.0.0 and 1.0.1 |
 | `static NexusSeasonsApi get()` | any | the instance, or `IllegalStateException` with the reason |
 | `Optional<SeasonInfo> currentSeason()` | any, never blocks | running or prepared season |
 | `Optional<EraInfo> currentEra()` | any, never blocks | the era in force (only while the season runs) |
@@ -329,6 +331,9 @@ previous era is met, including `external`), `COMMAND` (`/nseasons era next` or t
 `dashboard` then) or `SET` (`/nseasons era set`, also backwards). Gates, quotas and rates of the new era already apply;
 the `on-enter` actions (title, broadcast, commands, webhook) run after the event.
 
+Since 1.0.1 a second `/nseasons era next` during a running change waits and runs right after it, so two quick commands
+call the event twice with `COMMAND`, one era apart (before, the second command was refused).
+
 ### SeasonGateBlockEvent
 
 The event comes after NexusSeasons found that a gate applies to a player and before it stops the action and shows the
@@ -342,8 +347,10 @@ no message is sent. The next check asks again.
   permission never call it either.
 - It comes once per check that would stop the player, so it can come again and again for the same situation: the
   dimension guard checks a player in a locked dimension every `gates.guard-interval` ticks (default 10) for as long as
-  it would send them back, on Folia it also comes on every tick a player stands in a locked portal, and prepare events
-  (crafting table, anvil, enchanting table) come on every change in the window. Decide fast and consistently.
+  it would send them back, on Folia it also comes when a player steps into a locked portal and then, since 1.0.1, at
+  most once per second while they stay in it (in 1.0.0: on every tick; in between, the last answer counts: after a
+  cancelled event the player keeps getting through), and prepare events (crafting table, anvil, enchanting table) come on every change in the window. Decide
+  fast and consistently.
 - It does not come when nothing would be stopped: a teleport by command that `gates.command-teleports` lets through,
   a player who may stay in the locked world after such a teleport, a wither skeleton skull that does not complete a
   wither, and the guard's search for an allowed world to send a player to.
@@ -485,10 +492,12 @@ public void onReset(SeasonResetEvent event) {
 
 ## Versioning
 
-`NexusSeasonsApi.apiVersion()` is `1` in NexusSeasons 1.0.0. The API is only ever extended, never broken: methods,
+`NexusSeasonsApi.apiVersion()` is `1` in NexusSeasons 1.0.0 and 1.0.1. The API is only ever extended, never broken: methods,
 events and enum constants are added, nothing is removed or changed. Check `apiVersion()` before you use something
 newer than version 1. Enums can get new constants, so a `switch` over them needs a `default` branch. The interfaces are
 implemented by NexusSeasons only; do not implement them yourself. Every public type in the API carries `@since`.
 
 Releases in this repository are tagged `v<version>` (the first one is `v1.0.0`) and carry the three API jars of that
-NexusSeasons version.
+NexusSeasons version. A NexusSeasons version that leaves the API classes unchanged gets no release here (1.0.1 is
+one); changes in behavior that matter to API users are described above with the version they came in and in the
+[changelog](CHANGELOG.md).

@@ -8,7 +8,7 @@ of the season NexusSeasons archives the results and resets worlds and player dat
 
 This guide is for server owners and admins. The bundled templates are described in [templates.md](templates.md), all
 placeholders in [placeholders.md](placeholders.md). Plugin developers find the Java API in the
-[README of this repository](../README.md).
+[README of this repository](../README.md). What changed in each version: [changelog](../CHANGELOG.md).
 Questions or problems: [Discord](https://discord.gg/6bY6Vw78Ke).
 
 ## Contents
@@ -65,7 +65,7 @@ Questions or problems: [Discord](https://discord.gg/6bY6Vw78Ke).
   **Admin dashboard** (`/nseasons admin`) with status, quotas, the latest audit entries and buttons for the next era and
   the season end.
 - **Simulation.** `/nseasons simulate` lists what an era change would change (gates, personal conditions, borders,
-  quotas, rates, actions) without changing anything.
+  quotas, rates, actions, with their placeholders filled in) without changing anything.
 - **Era actions** on entering an era: broadcast, title, sound, console command, Discord webhook. Each action runs at
   most once, also when the server crashes during the change.
 - **Integrations:** PlaceholderAPI, Discord webhooks, NexusLiveOps, EssentialsX, Vault, and a Java API with four events.
@@ -109,6 +109,11 @@ process ended once without a log line while other jobs loaded the test machine. 
 with and without a running season, measured a difference in the average tick time of +0.039 ms on Paper 1.21.4 and
 +0.035 ms on Folia 1.21.11 (with a build from before the last two fixes; bots are lighter than real players).
 
+The changes in 1.0.1 were tested the same way with the last builds before the 1.0.1 jar: gates, quotas, reset,
+screens and integrations on Paper 1.21.4 and Folia 1.21.11, gates and screens on Paper 1.21.11, gates and the season
+end with `mode: delete` on Paper 26.1.2. Symbolic links in `reset.keep-in-world` were tested in unit tests on Linux
+(WSL), not on a Linux server.
+
 Not tested:
 
 - Paper 1.21.5 and 1.21.8 to 1.21.10, Paper 26.2, other Folia versions.
@@ -130,7 +135,7 @@ season waiting until the step was skipped.
 ## Installation
 
 1. Stop the server.
-2. Put `NexusSeasons-1.0.0.jar` into the `plugins` folder. Optionally install PlaceholderAPI, Vault, EssentialsX or
+2. Put `NexusSeasons-1.0.1.jar` into the `plugins` folder. Optionally install PlaceholderAPI, Vault, EssentialsX or
    NexusLiveOps.
 3. Start the server. NexusSeasons creates its folder:
 
@@ -149,12 +154,14 @@ season waiting until the step was skipped.
    └── database.db        (SQLite only)
    ```
 
-   Missing files are created again at the next start. The templates are only written when the `seasons` folder does
-   not exist, so deleted templates do not come back.
+   Missing files are created again at the next start. This includes the three bundled templates, also when the
+   `seasons` folder already exists (since 1.0.1). Files that are there are never overwritten, so your changes stay. To
+   keep a bundled template out for good, rename it with a leading underscore (for example `_speedrun-server.yml`):
+   files starting with `_` are not loaded, and the template then counts as present.
 4. Choose the language (`language` in `config.yml`) and, if you want, the database. Database settings take effect
    after a full server restart; everything else after `/nseasons reload`.
 5. The console shows one line when the plugin is ready, for example
-   `NexusSeasons 1.0.0 enabled in ... ms (database: sqlite, Folia: no, language: en, season templates: 3)`.
+   `NexusSeasons 1.0.1 enabled in ... ms (database: sqlite, Folia: no, language: en, season templates: 3)`.
 
 What happens with errors at startup:
 
@@ -284,7 +291,7 @@ shows the help in the console. `/nseasons help` (or `/nseasons ?`) lists the com
 | `/nseasons admin` | `nexusseasons.admin` | Players only. Opens the admin dashboard. Alias `dashboard`. |
 | `/nseasons status` | `nexusseasons.use` | Season, state, current era, next era with its condition and countdown, rates, your catch-up bonus, reset state. |
 | `/nseasons start <template>` | `nexusseasons.admin` | Starts a season from a template. Asks for confirmation. After a season end only the prepared template can start. |
-| `/nseasons era next [reason]` | `nexusseasons.era` | Switches to the next era right away. |
+| `/nseasons era next [reason]` | `nexusseasons.era` | Switches to the next era right away. Since 1.0.1 it waits during a running era change and runs right after it (at most one waits). |
 | `/nseasons era set <era> [reason]` | `nexusseasons.era` | Switches to any era, also backwards. Asks for confirmation. |
 | `/nseasons border status` | `nexusseasons.border` | World border of each world now and the size the era wants. |
 | `/nseasons border apply <world\|all> [reason]` | `nexusseasons.border` | Sets the border to the era size, also when it shrinks or moves. Asks for confirmation. |
@@ -494,7 +501,10 @@ changes anyway, that quota hands out nothing until the template matches the data
    `plugins/NexusSeasons/archive/<season>-<template>/` (`mode: archive`, the default) or deleted (`mode: delete`).
    Each step is written back to the file, so a crash in the middle continues at the next start instead of repeating.
    What `reset.keep-in-world` lists (default: `datapacks` and `paper-world.yml`) is copied into the new, otherwise
-   empty world folder.
+   empty world folder. On Linux and macOS a symbolic link in an entry, or the entry itself as a link (for example
+   `datapacks` pointing to a shared datapack folder), is copied as a link: NexusSeasons never follows it, so its target
+   is not touched and the new world points to the same place. Junctions and Windows links are refused before anything
+   changes, and an entry may not lie behind a link (`datapacks/x` when `datapacks` is a link: list `datapacks`).
 5. **Adapters and commands** run once all plugins are enabled: `essentials-homes`, `vault-balance`, then your
    `commands`. Each command runs at most once.
 6. **Done.** The next season can start. If a step fails, it waits for `/nseasons reset retry <step>` or
@@ -508,6 +518,10 @@ Without a `reset` block the season is only archived.
 - `player-data: true` resets inventories, ender chests, advancements and statistics of all players, offline ones too.
   When the main world is in `worlds`, its player data goes with it either way.
 - The new main world gets the seed from `level-seed` in `server.properties`. Leave it empty for a new random seed.
+- **Nether or End without the main world.** If only `world_nether` and/or `world_the_end` are reset, they come back
+  with the same seed and the same terrain as before: on Paper 26.x with the seed of the main world, up to Paper 1.21.x
+  with `level-seed` (empty there means a new random seed). The dry run warns about it. Reset the main world too for new
+  terrain.
 - `end` only plans when `level-name` in `server.properties` is the world the server runs (not with a different
   `--world` start option). A world whose id differs from the one at planning time (for example a plan restored from a
   backup of the plugin folder) is not touched.
@@ -610,7 +624,7 @@ Write them as `%nexusseasons_era%`. Examples, empty values and the exact rules a
 |---|---|---|
 | `era-change` | on | an era changes (not at the season start) |
 | `season-start` | on | a season starts |
-| `season-end` | on | `/nseasons end` was confirmed |
+| `season-end` | on | `/nseasons end` was confirmed; `{reason}` is the reason given to `end` (empty without one; since 1.0.1, an existing `webhooks.yml` keeps its text, so add `{reason}` there yourself) |
 | `reset-done` | on | every reset step is done or skipped |
 | `reset-failed` | on | a reset step waits for `retry` or `skip` |
 | `quota-exhausted` | on | the last copy of a quota was handed out |
@@ -740,8 +754,9 @@ Not in 1.0. Each server has its own season and quotas.
   similar plugins are not supported in 1.0.
 - **Folia and command teleports.** `gates.command-teleports` only works on Paper. Folia fires no teleport event when a
   player changes worlds, so there only the bypass permission lets a player stay in a locked dimension.
-- **Instant potion effects** above a `potion-cap` are dropped entirely, because there is no way to apply a weaker
-  instant effect.
+- **Instant potion effects.** Instant Health and Instant Damage above a `potion-cap` are lowered to the allowed
+  level. Other instant effects above a cap (Saturation, effects from other plugins) still keep the whole potion from
+  working on that player.
 - **Rates.** Explosions, pistons and water fire no drop event, so blocks broken that way drop as in vanilla. If an
   auto-pickup or telekinesis plugin takes the ore drops, a player gets at most one stack of the boosted amount (the
   console says so once). XP gets its rate when it is picked up; XP from a player's death (at most 100 points) can merge

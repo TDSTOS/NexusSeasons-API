@@ -10,7 +10,9 @@ start:
 | `speedrun-server` | an event where the whole server races to the dragon | a few hours |
 
 Each file explains every option in its header, so you can copy one, rename it and change it. The file name is the
-template id. Files that start with `_` are skipped, which is handy for drafts.
+template id. Files that start with `_` are skipped, which is handy for drafts. Since 1.0.1 a bundled template that is
+missing from the folder is added again at the next start; existing files are never overwritten. To keep one out, rename
+it to `_<name>.yml`.
 
 ## Getting started
 
@@ -36,7 +38,8 @@ To see what the next era changes before it happens:
 /nseasons simulate <template> <from-era> <to-era> works without a running season
 ```
 
-The simulation lists every gate that opens or closes, borders, quotas, rate changes and the actions that will run.
+The simulation lists every gate that opens or closes, borders, quotas, rate changes and the actions that will run,
+with their placeholders filled in (`{season_id}` only when a running or prepared season uses the template).
 It only reads; your season stays as it is.
 
 A few rules hold for all three:
