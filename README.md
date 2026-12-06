@@ -7,6 +7,7 @@ after a set time, at a date, when a boss dies, when the community reaches a goal
 of the season NexusSeasons archives the results and resets worlds and player data, offline players included.
 
 - Plugin: [NexusSeasons on BuiltByBit](https://builtbybit.com/resources/nexusseasons-smp-progression-resets.143673/)
+- Javadoc online: [tdstos.github.io/NexusSeasons-API](https://tdstos.github.io/NexusSeasons-API/)
 - Questions or problems: [Discord](https://discord.gg/6bY6Vw78Ke)
 
 This repository holds the documentation and the Java API. The plugin itself is not in here; the API jars are attached
@@ -57,7 +58,9 @@ meant to be called.
 Download `nexusseasons-api-1.0.0.jar` from the
 [Releases page](https://github.com/TDSTOS/NexusSeasons-API/releases) (release `v1.0.0`). Next to it you find
 `nexusseasons-api-1.0.0-sources.jar` and `nexusseasons-api-1.0.0-javadoc.jar`; attach them in your IDE to get the
-documentation while you type.
+documentation while you type. The same Javadoc is online at
+[tdstos.github.io/NexusSeasons-API](https://tdstos.github.io/NexusSeasons-API/), one folder per version (for example
+`/1.0.0/`).
 
 The jar name carries the version of the NexusSeasons release it came with. Use the newest one; within API version 1
 a jar you compiled against keeps working with newer NexusSeasons versions (see [Versioning](#versioning)). The
