@@ -6,7 +6,7 @@ many copies of a rare item may exist on the whole server, and how much ores, che
 after a set time, at a date, when a boss dies, when the community reaches a goal or when an admin says so. At the end
 of the season NexusSeasons archives the results and resets worlds and player data, offline players included.
 
-- Plugin: [NexusSeasons on BuiltByBit](https://builtbybit.com/creators/laurinvl.527337/)
+- Plugin: [NexusSeasons on BuiltByBit](https://builtbybit.com/resources/nexusseasons-smp-progression-resets.143673/)
 - Questions or problems: [Discord](https://discord.gg/6bY6Vw78Ke)
 
 This repository holds the documentation and the Java API. The plugin itself is not in here; the API jars are attached
