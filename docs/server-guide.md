@@ -88,15 +88,16 @@ NexusSeasons is a Paper plugin (it ships a `paper-plugin.yml` with a bootstrappe
 
 All tests ran with test bots (Mineflayer) and the obfuscated jar, on Windows 11, before the 1.0.0 release. The test
 suites cover gates, quotas, rates and catch-up, season end and reset, overview, dashboard and simulation, and the
-integrations.
+integrations. "Release build" means the 1.0.0 jar. "Release candidate" means the build right before it, which differs
+only in the console line about dialogs and in comments in the config files.
 
 | Platform | What was tested |
 |---|---|
-| Paper 1.21.4 | All six test suites, the gate and reset tests also with the release build, the others with pre-release builds; chest GUI (no dialogs on this version); two 2-hour runs with pre-release builds, 20 bots, five eras and a hard kill of the server in each |
-| Paper 1.21.6 | All six test suites with the release build; chest GUI (Paper 1.21.6 has no dialog API) |
-| Paper 1.21.7 | All six test suites with the release build; chest GUI. Everything passed except one startup check: the plugin logs a warning instead of an info line when it falls back to the chest GUI (see [Player overview and admin dashboard](#player-overview-and-admin-dashboard)) |
-| Folia 1.21.11 | All six test suites with pre-release builds, the gate tests again with the release build, including quota races between four bots far apart from each other (different regions); dialogs |
-| Paper 1.21.11 | All six test suites; dialogs. Only the gate tests were repeated with the latest build, the others ran with an earlier one |
+| Paper 1.21.4 | All six test suites, the screen tests also with the release build, the gate and reset tests with the release candidate, the others with pre-release builds; chest GUI (no dialogs on this version); two 2-hour runs with pre-release builds, 20 bots, five eras and a hard kill of the server in each |
+| Paper 1.21.6 | All six test suites with the release candidate; chest GUI (Paper 1.21.6 has no dialog API) |
+| Paper 1.21.7 | All six test suites with the release candidate, the screen tests again with the release build; chest GUI, with an info line at startup that says why (see [Player overview and admin dashboard](#player-overview-and-admin-dashboard)). All passed with the release build |
+| Folia 1.21.11 | All six test suites with pre-release builds, the screen tests again with the release build and the gate tests with the release candidate, including quota races between four bots far apart from each other (different regions); dialogs |
+| Paper 1.21.11 | All six test suites; dialogs. The screen tests were repeated with the release build and the gate tests with the release candidate, the others ran with an earlier build |
 | Paper 26.1.2 (Java 25) | All six test suites; dialogs. The quota, rate and screen tests ran with an earlier build |
 | Paper 26.3 (Java 25) | Console only: startup, templates, reload, reset planning, reset of single dimensions. No players (the test bots cannot connect to 26.3) |
 | Folia 26.3 | Console only, with an earlier build |
@@ -529,7 +530,8 @@ How the screens look is set by `gui.mode` in `config.yml`:
 
 - `auto` (default): the vanilla dialog screen when the server has a Paper dialog API that NexusSeasons can use,
   otherwise a chest GUI. Paper 1.21.6 has no dialog API. Paper 1.21.7 has one, but it lacks a method NexusSeasons
-  needs to close dialogs, so 1.21.7 also gets the chest GUI and the console logs a warning about it. With ViaVersion,
+  needs to close dialogs, so 1.21.7 also gets the chest GUI and the console says why in an info line ("dialog API
+  incomplete"). With ViaVersion,
   players on clients older than 1.21.6 get the chest GUI.
 - `dialog`: like `auto`, but warns at startup when dialogs are not available.
 - `chest`: always the chest GUI.
