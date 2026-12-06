@@ -88,16 +88,17 @@ NexusSeasons is a Paper plugin (it ships a `paper-plugin.yml` with a bootstrappe
 
 All tests ran with test bots (Mineflayer) and the obfuscated jar, on Windows 11, before the 1.0.0 release. The test
 suites cover gates, quotas, rates and catch-up, season end and reset, overview, dashboard and simulation, and the
-integrations. "Release build" means the 1.0.0 jar. "Release candidate" means the build right before it, which differs
-only in the console line about dialogs and in comments in the config files.
+integrations. The "first" and "second release candidate" are the last two builds before the 1.0.0 jar. They differ
+from it only in console output (a line about dialogs, readable answers to commands sent over RCON), in comments in the
+config files, and in one fix: a season end confirmed over RCON now really runs.
 
 | Platform | What was tested |
 |---|---|
-| Paper 1.21.4 | All six test suites, the screen tests also with the release build, the gate and reset tests with the release candidate, the others with pre-release builds; chest GUI (no dialogs on this version); two 2-hour runs with pre-release builds, 20 bots, five eras and a hard kill of the server in each |
-| Paper 1.21.6 | All six test suites with the release candidate; chest GUI (Paper 1.21.6 has no dialog API) |
-| Paper 1.21.7 | All six test suites with the release candidate, the screen tests again with the release build; chest GUI, with an info line at startup that says why (see [Player overview and admin dashboard](#player-overview-and-admin-dashboard)). All passed with the release build |
-| Folia 1.21.11 | All six test suites with pre-release builds, the screen tests again with the release build and the gate tests with the release candidate, including quota races between four bots far apart from each other (different regions); dialogs |
-| Paper 1.21.11 | All six test suites; dialogs. The screen tests were repeated with the release build and the gate tests with the release candidate, the others ran with an earlier build |
+| Paper 1.21.4 | All six test suites, the screen tests also with the second release candidate, the gate and reset tests with the first release candidate, the others with pre-release builds; chest GUI (no dialogs on this version); two 2-hour runs with pre-release builds, 20 bots, five eras and a hard kill of the server in each |
+| Paper 1.21.6 | All six test suites with the first release candidate; chest GUI (Paper 1.21.6 has no dialog API) |
+| Paper 1.21.7 | All six test suites with the first release candidate, the screen tests again with the second release candidate; chest GUI, with an info line at startup that says why (see [Player overview and admin dashboard](#player-overview-and-admin-dashboard)). All passed with the second release candidate |
+| Folia 1.21.11 | All six test suites with pre-release builds, the screen tests again with the second release candidate and the gate tests with the first release candidate, including quota races between four bots far apart from each other (different regions); dialogs |
+| Paper 1.21.11 | All six test suites; dialogs. The screen tests were repeated with the second release candidate and the gate tests with the first release candidate, the others ran with an earlier build |
 | Paper 26.1.2 (Java 25) | All six test suites; dialogs. The quota, rate and screen tests ran with an earlier build |
 | Paper 26.3 (Java 25) | Console only: startup, templates, reload, reset planning, reset of single dimensions. No players (the test bots cannot connect to 26.3) |
 | Folia 26.3 | Console only, with an earlier build |
